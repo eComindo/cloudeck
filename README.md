@@ -1,10 +1,10 @@
 # azure-report-kit
 
-> Azure Cloud Usage Report Generator — CLI tool yang menghasilkan PowerPoint laporan penggunaan cloud untuk presentasi ke enterprise customer.
+> Azure Cloud Usage Report Generator — a CLI tool that produces PowerPoint reports on Azure cloud usage for enterprise customer presentations.
 
 ## Overview
 
-`azure-report-kit` membungkus **Azure Resource Inventory (ARI)**, memproses output-nya, menerapkan analisis berbasis aturan (*rule-based smart analysis*), dan merender laporan **PowerPoint** berisi chart, insight, dan rekomendasi — siap dipresentasikan ke enterprise customer.
+`azure-report-kit` wraps **Azure Resource Inventory (ARI)**, processes its output, applies rule-based smart analysis, and renders a **PowerPoint** report containing charts, insights, and actionable recommendations — ready to be presented to enterprise customers.
 
 ## Prerequisites
 
@@ -14,7 +14,7 @@
 - AzureResourceInventory PowerShell module
 - Azure login via `Connect-AzAccount`
 
-Verifikasi semua prerequisite dengan:
+Verify all prerequisites with:
 
 ```bash
 report check
@@ -24,27 +24,27 @@ report check
 
 ```bash
 pip install -e .
-# atau
+# or
 pip install -r requirements.txt
 ```
 
 ## Quick Start
 
 ```bash
-# 1. Verifikasi prerequisite
+# 1. Verify prerequisites
 report check
 
-# 2. Inisialisasi konfigurasi customer
+# 2. Initialize customer configuration
 report init \
   --tenant <TENANT_ID> \
   --subscription <SUB_ID_1> \
   --subscription <SUB_ID_2> \
   --customer "Bank XYZ"
 
-# 3. Jalankan report generation
+# 3. Run report generation
 report run
 
-# Dengan opsi tambahan
+# With additional options
 report run \
   --output ./reports/bank-xyz-march-2026.pptx \
   --include-costs \
@@ -82,16 +82,16 @@ azure-report-kit/
 
 ## Workflow
 
-`report run` menjalankan 4 phase secara sequential:
+`report run` executes 4 phases sequentially:
 
-1. **COLLECT** — Invoke ARI via subprocess untuk setiap subscription, output Excel ke `.report/data/raw/`
-2. **PARSE** — Baca Excel, merge semua subscription per domain ke `.report/data/processed/*.json`
-3. **ANALYZE** — Jalankan rule engine, output `.report/findings.json`
-4. **RENDER** — Build PowerPoint dari template + data + findings → `output/<customer>_<date>.pptx`
+1. **COLLECT** — Invoke ARI via subprocess for each subscription; Excel output saved to `.report/data/raw/`
+2. **PARSE** — Read Excel files, merge all subscriptions per domain into `.report/data/processed/*.json`
+3. **ANALYZE** — Run the rule engine; output written to `.report/findings.json`
+4. **RENDER** — Build PowerPoint from template + data + findings → `output/<customer>_<date>.pptx`
 
 ## Configuration
 
-Config disimpan di `.report/config.json` setelah `report init`:
+Configuration is saved to `.report/config.json` after running `report init`:
 
 ```json
 {
@@ -111,7 +111,7 @@ Config disimpan di `.report/config.json` setelah `report init`:
 }
 ```
 
-CLI flags di `report run` override nilai dari config file.
+CLI flags passed to `report run` override the values in the config file.
 
 ## Environment Variable Overrides
 
@@ -122,21 +122,21 @@ CLI flags di `report run` override nilai dari config file.
 | `REPORT_CUSTOMER_NAME` | `customer_name` |
 | `REPORT_OUTPUT_DIR` | `report_dir` |
 
-## Slides yang Dihasilkan
+## Generated Slides
 
-| Slide | Konten |
+| Slide | Content |
 |---|---|
 | 1 | Cover |
 | 2 | Executive Summary |
-| 3 | Subscription Overview *(>1 subscription)* |
+| 3 | Subscription Overview *(only with >1 subscription)* |
 | 4 | Compute Overview |
 | 5 | Storage & Database |
 | 6 | Networking |
-| 7 | Security & Compliance *(jika `--include-security`)* |
-| 8 | Cost Analysis *(jika `--include-costs`)* |
+| 7 | Security & Compliance *(requires `--include-security`)* |
+| 8 | Cost Analysis *(requires `--include-costs`)* |
 | 9 | Recommendations |
 | 10 | Next Steps & Closing |
-| A | Appendix (hidden): Full findings, raw tables, run metadata |
+| A | Appendix (hidden): full findings, raw resource tables, run metadata |
 
 ## License
 
