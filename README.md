@@ -6,6 +6,24 @@
 
 `azure-report-kit` wraps **Azure Resource Inventory (ARI)**, processes its output, applies rule-based smart analysis, and renders a **PowerPoint** report containing charts, insights, and actionable recommendations — ready to be presented to enterprise customers.
 
+## Installation
+
+It is recommended to use a virtual environment:
+
+```bash
+# Create and activate a virtual environment
+python3 -m venv .venv
+source .venv/bin/activate        # macOS / Linux
+# .venv\Scripts\activate         # Windows PowerShell
+
+# Install the package (makes the `report` command available)
+pip install -e .
+# or
+pip install -r requirements.txt
+```
+
+> **Note:** The `report` command is only available after installation. Running `report check` before installing will result in "command not found".
+
 ## Prerequisites
 
 - Python 3.11+
@@ -14,34 +32,29 @@
 - AzureResourceInventory PowerShell module
 - Azure login via `Connect-AzAccount`
 
-Verify all prerequisites with:
+After installing, verify all prerequisites with:
 
 ```bash
 report check
-```
-
-## Installation
-
-```bash
-pip install -e .
-# or
-pip install -r requirements.txt
 ```
 
 ## Quick Start
 
 ```bash
-# 1. Verify prerequisites
+# 1. Install the package (required before running any command)
+pip install -e .
+
+# 2. Verify prerequisites
 report check
 
-# 2. Initialize customer configuration
+# 3. Initialize customer configuration
 report init \
   --tenant <TENANT_ID> \
   --subscription <SUB_ID_1> \
   --subscription <SUB_ID_2> \
   --customer "Bank XYZ"
 
-# 3. Run report generation
+# 4. Run report generation
 report run
 
 # With additional options
