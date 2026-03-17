@@ -1,0 +1,48 @@
+{
+  "data": [
+    {
+      "id": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Sql/servers/sql-prod-01/databases/appdb",
+      "name": "appdb",
+      "subscriptionId": "sub-001",
+      "resourceGroup": "rg-prod",
+      "location": "eastus",
+      "type": "microsoft.sql/servers/databases",
+      "properties": {
+        "currentServiceObjectiveName": "S3",
+        "edition": "Standard",
+        "currentSku": {
+          "name": "Standard",
+          "tier": "Standard",
+          "capacity": 100
+        },
+        "catalogCollation": "SQL_Latin1_General_CP1_CI_AS"
+      },
+      "serverProperties": {
+        "version": "12.0",
+        "publicNetworkAccess": "Enabled",
+        "backupShortTermRetentionPolicies": null
+      },
+      "tags": {
+        "environment": "production"
+      }
+    },
+    {
+      "id": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.DBforPostgreSQL/flexibleServers/pg-prod-01",
+      "name": "pg-prod-01",
+      "subscriptionId": "sub-001",
+      "resourceGroup": "rg-prod",
+      "location": "eastus",
+      "type": "microsoft.dbforpostgresql/flexibleservers",
+      "properties": {
+        "version": "14",
+        "network": {
+          "publicNetworkAccess": "Disabled"
+        },
+        "backup": {
+          "backupRetentionDays": 7
+        }
+      },
+      "tags": {}
+    }
+  ]
+}

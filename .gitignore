@@ -33,8 +33,10 @@ env.bak/
 venv.bak/
 
 # Runtime directories
+.cloudeck/
 .report/
 reports/
+reports/*.pptx
 
 # IDE
 .vscode/settings.json

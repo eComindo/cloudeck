@@ -1,0 +1,72 @@
+{
+  "data": [
+    {
+      "id": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Network/virtualNetworks/vnet-prod-01",
+      "name": "vnet-prod-01",
+      "subscriptionId": "sub-001",
+      "resourceGroup": "rg-prod",
+      "location": "eastus",
+      "type": "microsoft.network/virtualnetworks",
+      "properties": {
+        "subnets": [
+          {
+            "name": "subnet-web",
+            "properties": {
+              "networkSecurityGroup": {
+                "id": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Network/networkSecurityGroups/nsg-web"
+              }
+            }
+          }
+        ]
+      },
+      "tags": {}
+    },
+    {
+      "id": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Network/networkSecurityGroups/nsg-web",
+      "name": "nsg-web",
+      "subscriptionId": "sub-001",
+      "resourceGroup": "rg-prod",
+      "location": "eastus",
+      "type": "microsoft.network/networksecuritygroups",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "allow-ssh",
+            "properties": {
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourceAddressPrefix": "*",
+              "destinationPortRange": "22",
+              "priority": 100
+            }
+          },
+          {
+            "name": "allow-https",
+            "properties": {
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourceAddressPrefix": "*",
+              "destinationPortRange": "443",
+              "priority": 200
+            }
+          }
+        ]
+      },
+      "tags": {}
+    },
+    {
+      "id": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Network/publicIPAddresses/pip-orphan-01",
+      "name": "pip-orphan-01",
+      "subscriptionId": "sub-001",
+      "resourceGroup": "rg-prod",
+      "location": "eastus",
+      "type": "microsoft.network/publicipaddresses",
+      "properties": {
+        "ipConfiguration": null
+      },
+      "tags": {}
+    }
+  ]
+}

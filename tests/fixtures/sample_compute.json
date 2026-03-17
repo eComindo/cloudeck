@@ -1,0 +1,79 @@
+{
+  "data": [
+    {
+      "id": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Compute/virtualMachines/vm-web-01",
+      "name": "vm-web-01",
+      "subscriptionId": "sub-001",
+      "resourceGroup": "rg-prod",
+      "location": "eastus",
+      "type": "microsoft.compute/virtualmachines",
+      "properties": {
+        "extended": {
+          "instanceView": {
+            "powerState": {
+              "code": "PowerState/running"
+            }
+          }
+        },
+        "hardwareProfile": {
+          "vmSize": "Standard_D4s_v3"
+        },
+        "storageProfile": {
+          "osDisk": {
+            "osType": "Linux",
+            "managedDisk": {
+              "storageAccountType": "Premium_LRS"
+            }
+          }
+        }
+      },
+      "tags": {
+        "owner": "alice@example.com",
+        "environment": "production"
+      }
+    },
+    {
+      "id": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Compute/virtualMachines/vm-db-01",
+      "name": "vm-db-01",
+      "subscriptionId": "sub-001",
+      "resourceGroup": "rg-prod",
+      "location": "eastus",
+      "type": "microsoft.compute/virtualmachines",
+      "properties": {
+        "extended": {
+          "instanceView": {
+            "powerState": {
+              "code": "PowerState/deallocated"
+            }
+          }
+        },
+        "hardwareProfile": {
+          "vmSize": "Standard_A2_v2"
+        },
+        "storageProfile": {
+          "osDisk": {
+            "osType": "Windows",
+            "managedDisk": null
+          }
+        }
+      },
+      "tags": {}
+    },
+    {
+      "id": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Compute/disks/disk-orphan-01",
+      "name": "disk-orphan-01",
+      "subscriptionId": "sub-001",
+      "resourceGroup": "rg-prod",
+      "location": "eastus",
+      "type": "microsoft.compute/disks",
+      "properties": {
+        "diskState": "Unattached",
+        "diskSizeGB": 128,
+        "sku": {
+          "name": "Standard_LRS"
+        }
+      },
+      "tags": {}
+    }
+  ]
+}

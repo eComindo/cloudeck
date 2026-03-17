@@ -1,0 +1,56 @@
+{
+  "current": [
+    {
+      "subscriptionId": "sub-001",
+      "subscriptionName": "Production",
+      "instanceId": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Compute/virtualMachines/vm-web-01",
+      "instanceName": "vm-web-01",
+      "meterCategory": "Virtual Machines",
+      "pretaxCost": 450.00,
+      "billingPeriodStartDate": "2026-03-01",
+      "currency": "USD"
+    },
+    {
+      "subscriptionId": "sub-001",
+      "subscriptionName": "Production",
+      "instanceId": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Storage/storageAccounts/stproddata01",
+      "instanceName": "stproddata01",
+      "meterCategory": "Storage",
+      "pretaxCost": 120.00,
+      "billingPeriodStartDate": "2026-03-01",
+      "currency": "USD"
+    },
+    {
+      "subscriptionId": "sub-001",
+      "subscriptionName": "Production",
+      "instanceId": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Network/publicIPAddresses/pip-orphan-01",
+      "instanceName": "pip-orphan-01",
+      "meterCategory": "Networking",
+      "pretaxCost": 7.30,
+      "billingPeriodStartDate": "2026-03-01",
+      "currency": "USD"
+    }
+  ],
+  "previous": [
+    {
+      "subscriptionId": "sub-001",
+      "subscriptionName": "Production",
+      "instanceId": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Compute/virtualMachines/vm-web-01",
+      "instanceName": "vm-web-01",
+      "meterCategory": "Virtual Machines",
+      "pretaxCost": 380.00,
+      "billingPeriodStartDate": "2026-02-01",
+      "currency": "USD"
+    },
+    {
+      "subscriptionId": "sub-001",
+      "subscriptionName": "Production",
+      "instanceId": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Storage/storageAccounts/stproddata01",
+      "instanceName": "stproddata01",
+      "meterCategory": "Storage",
+      "pretaxCost": 100.00,
+      "billingPeriodStartDate": "2026-02-01",
+      "currency": "USD"
+    }
+  ]
+}

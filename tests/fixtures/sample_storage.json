@@ -1,0 +1,62 @@
+{
+  "data": [
+    {
+      "id": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Storage/storageAccounts/stproddata01",
+      "name": "stproddata01",
+      "subscriptionId": "sub-001",
+      "resourceGroup": "rg-prod",
+      "location": "eastus",
+      "type": "microsoft.storage/storageaccounts",
+      "kind": "StorageV2",
+      "sku": {
+        "name": "Standard_GRS",
+        "tier": "Standard"
+      },
+      "properties": {
+        "allowBlobPublicAccess": true,
+        "supportsHttpsTrafficOnly": true,
+        "encryption": {
+          "services": {
+            "blob": { "enabled": true }
+          },
+          "keySource": "Microsoft.Storage"
+        },
+        "publicNetworkAccess": "Enabled"
+      },
+      "lifecyclePolicy": null,
+      "tags": {
+        "environment": "production"
+      }
+    },
+    {
+      "id": "/subscriptions/sub-001/resourceGroups/rg-dev/providers/Microsoft.Storage/storageAccounts/stdevlogs01",
+      "name": "stdevlogs01",
+      "subscriptionId": "sub-001",
+      "resourceGroup": "rg-dev",
+      "location": "westus",
+      "type": "microsoft.storage/storageaccounts",
+      "kind": "BlobStorage",
+      "sku": {
+        "name": "Standard_LRS",
+        "tier": "Standard"
+      },
+      "properties": {
+        "allowBlobPublicAccess": false,
+        "supportsHttpsTrafficOnly": false,
+        "encryption": {
+          "services": {
+            "blob": { "enabled": true }
+          },
+          "keySource": "Microsoft.Storage"
+        },
+        "publicNetworkAccess": "Enabled"
+      },
+      "lifecyclePolicy": {
+        "rules": [{ "enabled": true, "name": "delete-old", "type": "Lifecycle" }]
+      },
+      "tags": {
+        "environment": "dev"
+      }
+    }
+  ]
+}
