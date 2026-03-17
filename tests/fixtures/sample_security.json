@@ -1,0 +1,60 @@
+{
+  "secure_scores": [
+    {
+      "id": "/subscriptions/sub-001/providers/Microsoft.Security/secureScores/ascScore",
+      "name": "ascScore",
+      "properties": {
+        "displayName": "ASC score",
+        "score": {
+          "max": 100,
+          "current": 65,
+          "percentage": 0.65
+        },
+        "weight": 148
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "id": "/subscriptions/sub-001/providers/Microsoft.Security/assessments/assess-001",
+      "name": "assess-001",
+      "subscriptionId": "sub-001",
+      "properties": {
+        "displayName": "MFA should be enabled on accounts with owner permissions",
+        "status": {
+          "code": "Unhealthy"
+        },
+        "metadata": {
+          "categories": ["IdentityAndAccess"]
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/sub-001/providers/Microsoft.Security/assessments/assess-002",
+      "name": "assess-002",
+      "subscriptionId": "sub-001",
+      "properties": {
+        "displayName": "System updates should be installed on your machines",
+        "status": {
+          "code": "Unhealthy"
+        },
+        "metadata": {
+          "categories": ["Compute"]
+        }
+      }
+    }
+  ],
+  "alerts": [
+    {
+      "id": "/subscriptions/sub-001/providers/Microsoft.Security/locations/eastus/alerts/alert-001",
+      "name": "alert-001",
+      "subscriptionId": "sub-001",
+      "properties": {
+        "alertDisplayName": "Suspicious process executed",
+        "severity": "High",
+        "status": "Active",
+        "compromisedEntity": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Compute/virtualMachines/vm-web-01"
+      }
+    }
+  ]
+}

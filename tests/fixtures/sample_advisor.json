@@ -1,0 +1,58 @@
+{
+  "data": [
+    {
+      "id": "/subscriptions/sub-001/providers/Microsoft.Advisor/recommendations/rec-001",
+      "name": "rec-001",
+      "subscriptionId": "sub-001",
+      "properties": {
+        "category": "Cost",
+        "impact": "High",
+        "shortDescription": {
+          "problem": "Right-size or shutdown underutilized virtual machines",
+          "solution": "Resize vm-db-01 from Standard_A2_v2 to Standard_A1_v2 or deallocate"
+        },
+        "resourceMetadata": {
+          "resourceId": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Compute/virtualMachines/vm-db-01"
+        },
+        "extendedProperties": {
+          "annualSavingsAmount": "1200.00",
+          "savingsCurrency": "USD"
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/sub-001/providers/Microsoft.Advisor/recommendations/rec-002",
+      "name": "rec-002",
+      "subscriptionId": "sub-001",
+      "properties": {
+        "category": "Security",
+        "impact": "Medium",
+        "shortDescription": {
+          "problem": "Enable Azure Defender for SQL",
+          "solution": "Enable Microsoft Defender for SQL for server sql-prod-01"
+        },
+        "resourceMetadata": {
+          "resourceId": "/subscriptions/sub-001/resourceGroups/rg-prod/providers/Microsoft.Sql/servers/sql-prod-01"
+        },
+        "extendedProperties": {}
+      }
+    },
+    {
+      "id": "/subscriptions/sub-001/providers/Microsoft.Advisor/recommendations/rec-003",
+      "name": "rec-003",
+      "subscriptionId": "sub-001",
+      "properties": {
+        "category": "OperationalExcellence",
+        "impact": "Low",
+        "shortDescription": {
+          "problem": "Enable diagnostic settings",
+          "solution": "Configure diagnostic settings on resources in rg-prod"
+        },
+        "resourceMetadata": {
+          "resourceId": "/subscriptions/sub-001/resourceGroups/rg-prod"
+        },
+        "extendedProperties": {}
+      }
+    }
+  ]
+}

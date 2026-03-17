@@ -1,156 +1,248 @@
-# azure-report-kit
+# Cloudeck — Azure Cloud Usage Report Generator
 
-> Azure Cloud Usage Report Generator — a CLI tool that produces PowerPoint reports on Azure cloud usage for enterprise customer presentations.
+Generate a polished PowerPoint report covering compute, storage, database, networking, security, cost, and Advisor recommendations across one or more Azure subscriptions — in a single command.
 
-## Overview
-
-`azure-report-kit` wraps **Azure Resource Inventory (ARI)**, processes its output, applies rule-based smart analysis, and renders a **PowerPoint** report containing charts, insights, and actionable recommendations — ready to be presented to enterprise customers.
-
-## Installation
-
-It is recommended to use a virtual environment:
-
-```bash
-# Create and activate a virtual environment
-python3 -m venv .venv
-source .venv/bin/activate        # macOS / Linux
-# .venv\Scripts\activate         # Windows PowerShell
-
-# Install the package (makes the `report` command available)
-pip install -e .
-# or
-pip install -r requirements.txt
-```
-
-> **Note:** The `report` command is only available after installation. Running `report check` before installing will result in "command not found".
+---
 
 ## Prerequisites
 
-- Python 3.11+
-- PowerShell 7+ (`pwsh`)
-- Az PowerShell module
-- AzureResourceInventory PowerShell module
-- Azure login via `Connect-AzAccount`
-
-After installing, verify all prerequisites with:
-
-```bash
-report check
-```
-
-## Quick Start
-
-```bash
-# 1. Install the package (required before running any command)
-pip install -e .
-
-# 2. Verify prerequisites
-report check
-
-# 3. Initialize customer configuration
-report init \
-  --tenant <TENANT_ID> \
-  --subscription <SUB_ID_1> \
-  --subscription <SUB_ID_2> \
-  --customer "Bank XYZ"
-
-# 4. Run report generation
-report run
-
-# With additional options
-report run \
-  --output ./reports/bank-xyz-march-2026.pptx \
-  --include-costs \
-  --include-security \
-  --skip-diagram \
-  --open
-```
-
-## Project Structure
-
-```
-azure-report-kit/
-├── report/                     # source code
-│   ├── cli.py                  # Click CLI (init, run, check)
-│   ├── collector.py            # ARI subprocess wrapper
-│   ├── parser.py               # Excel → structured JSON
-│   ├── analyzer.py             # rule engine → findings
-│   ├── renderer.py             # python-pptx slide builder
-│   ├── checks.py               # prerequisite checker
-│   └── utils/
-│       ├── paths.py            # cross-platform path handling
-│       └── logger.py           # structured CLI logging
-├── templates/
-│   └── azure-report.pptx       # master PPT template
-├── tests/
-│   ├── test_parser.py
-│   ├── test_analyzer.py
-│   ├── test_renderer.py
-│   └── fixtures/
-│       └── sample-findings.json
-├── pyproject.toml
-├── requirements.txt
-└── README.md
-```
-
-## Workflow
-
-`report run` executes 4 phases sequentially:
-
-1. **COLLECT** — Invoke ARI via subprocess for each subscription; Excel output saved to `.report/data/raw/`
-2. **PARSE** — Read Excel files, merge all subscriptions per domain into `.report/data/processed/*.json`
-3. **ANALYZE** — Run the rule engine; output written to `.report/findings.json`
-4. **RENDER** — Build PowerPoint from template + data + findings → `output/<customer>_<date>.pptx`
-
-## Configuration
-
-Configuration is saved to `.report/config.json` after running `report init`:
-
-```json
-{
-  "customer_name": "Bank XYZ",
-  "tenant_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
-  "subscriptions": [
-    { "id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx", "name": "Production" },
-    { "id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx", "name": "Non-Production" }
-  ],
-  "options": {
-    "include_costs": false,
-    "include_security": false,
-    "skip_diagram": true
-  },
-  "report_dir": "./reports",
-  "template_path": "./templates/azure-report.pptx"
-}
-```
-
-CLI flags passed to `report run` override the values in the config file.
-
-## Environment Variable Overrides
-
-| Variable | Config Key |
+| Requirement | Minimum Version |
 |---|---|
-| `REPORT_TENANT_ID` | `tenant_id` |
-| `REPORT_SUBSCRIPTION_IDS` | `subscriptions` (comma-separated) |
-| `REPORT_CUSTOMER_NAME` | `customer_name` |
-| `REPORT_OUTPUT_DIR` | `report_dir` |
+| Python | 3.11+ |
+| Azure CLI | 2.40.0+ |
+| `resource-graph` extension | any |
 
-## Generated Slides
+**Install the Az CLI resource-graph extension (one-time):**
+```bash
+az extension add --name resource-graph
+```
+
+---
+
+## Installation
+
+**From PyPI (when published):**
+```bash
+pip install cloudeck
+```
+
+**Development / editable install:**
+```bash
+git clone <repo-url>
+cd cloudeck
+
+python -m venv .venv
+source .venv/bin/activate        # macOS / Linux
+.venv\Scripts\activate           # Windows
+
+pip install -e .
+```
+
+---
+
+## Quickstart
+
+```bash
+# 1. Verify all prerequisites
+cloudeck check
+
+# 2. Configure customer details (creates .cloudeck/config.json)
+cloudeck init \
+  --tenant xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx \
+  --subscription xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx \
+  --customer "Contoso Ltd" \
+  --advisor-name "Jane Smith" \
+  --advisor-company "Cloud Consulting Co."
+
+# 3. Generate the report
+cloudeck run
+```
+
+The report is saved to `./reports/contoso-ltd_YYYY-MM-DD.pptx`.
+
+---
+
+## Command Reference
+
+### `cloudeck version`
+
+Print the installed version of Cloudeck.
+
+```bash
+cloudeck version
+```
+
+---
+
+### `cloudeck check`
+
+Verify all prerequisites and report pass/fail status.
+
+```bash
+cloudeck check
+```
+
+Checks performed (in order):
+
+| Item | Pass Condition |
+|---|---|
+| Az CLI on PATH | `az` resolvable via `shutil.which` |
+| Az CLI version ≥ 2.40.0 | `az version` ≥ 2.40.0 |
+| `resource-graph` extension | extension installed |
+| Azure authentication | `az account show` succeeds |
+| Python ≥ 3.11 | `sys.version_info >= (3, 11)` |
+| `python-pptx` installed | importable |
+| `pandas` installed | importable |
+| `rich` installed | importable |
+| Subscription access | `az account list` returns ≥ 1 subscription |
+
+**Exit codes:** `0` = all pass, `1` = one or more failed.
+
+---
+
+### `cloudeck init`
+
+Create or overwrite `.cloudeck/config.json` with customer details.
+
+```bash
+cloudeck init \
+  --tenant <TENANT_ID> \
+  --subscription <SUB_ID> [--subscription <SUB_ID> ...] \
+  --customer <CUSTOMER_NAME> \
+  [--advisor-name <NAME>] \
+  [--advisor-company <COMPANY>] \
+  [--advisor-email <EMAIL>] \
+  [--report-dir <PATH>] \
+  [--template-path <PATH>]
+```
+
+| Flag | Required | Description |
+|---|---|---|
+| `--tenant` | Yes | Azure Tenant ID (GUID) |
+| `--subscription` | Yes (repeatable) | Subscription ID (GUID). Pass multiple times for multi-sub reports. |
+| `--customer` | Yes | Customer display name used in the report title |
+| `--advisor-name` | No | Advisor full name |
+| `--advisor-company` | No | Advisor company |
+| `--advisor-email` | No | Advisor email address |
+| `--report-dir` | No | Output directory (default: `./reports`) |
+| `--template-path` | No | Custom `.pptx` template path (default: built-in Azure theme) |
+
+**Exit codes:** `0` = saved, `1` = validation error.
+
+---
+
+### `cloudeck run`
+
+Run the full pipeline: collect → parse → analyze → render.
+
+```bash
+cloudeck run [OPTIONS]
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `--output PATH` | `./reports/{customer}_{YYYY-MM-DD}.pptx` | Override output file path |
+| `--open` | off | Open the report in the default viewer after completion |
+| `--skip-cost` | off | Skip cost data collection; omit Cost slide |
+| `--skip-security` | off | Skip security data collection; omit Security slide |
+| `--no-cache` | off | Force fresh data collection, ignoring cached raw data (cache TTL: 24 h) |
+
+**Examples:**
+
+```bash
+# Standard run
+cloudeck run
+
+# Skip cost data (e.g. CSP subscription)
+cloudeck run --skip-cost
+
+# Force fresh collection + open when done
+cloudeck run --no-cache --open
+
+# Write to a specific path
+cloudeck run --output /tmp/contoso-2026-03-17.pptx
+```
+
+**Exit codes:** `0` = report generated, `1` = pre-flight failed / all subscriptions failed, `2` = unexpected error.
+
+---
+
+## Output
+
+Reports are saved to `./reports/` (or the directory configured in `cloudeck init --report-dir`):
+
+```
+./reports/contoso-ltd_2026-03-17.pptx
+```
+
+The report contains:
 
 | Slide | Content |
 |---|---|
-| 1 | Cover |
-| 2 | Executive Summary |
-| 3 | Subscription Overview *(only with >1 subscription)* |
-| 4 | Compute Overview |
-| 5 | Storage & Database |
-| 6 | Networking |
-| 7 | Security & Compliance *(requires `--include-security`)* |
-| 8 | Cost Analysis *(requires `--include-costs`)* |
-| 9 | Recommendations |
-| 10 | Next Steps & Closing |
-| A | Appendix (hidden): full findings, raw resource tables, run metadata |
+| Cover | Customer name, date, advisor details |
+| Executive Summary | Health score, resource counts, top findings |
+| Subscription Overview | Resource breakdown by subscription (multi-sub only) |
+| Compute | VMs, disks, rightsizing findings |
+| Storage | Storage accounts, redundancy, security findings |
+| Database | SQL/PostgreSQL/MySQL, version and endpoint findings |
+| Networking | VNets, NSGs, public IP findings |
+| Security | Secure score, unhealthy assessments, alert counts |
+| Cost | Monthly spend, MoM trend, budget status |
+| Advisor | Recommendations by category and impact |
+| Recommendations | Prioritized action list (Critical → Warning → Info) |
+| Next Steps | Agreed actions table, next review date |
+| Appendix | Full findings table, resource inventory, run metadata |
+
+---
+
+## Caching
+
+Raw data from Azure is cached in `.cloudeck/data/raw/` for 24 hours. On the second run within that window, no Az CLI calls are made and the report renders from cache.
+
+Use `--no-cache` to force fresh collection.
+
+---
+
+## Environment Variables
+
+All `cloudeck init` values can be overridden at runtime via environment variables:
+
+| Variable | Overrides |
+|---|---|
+| `CLOUDECK_TENANT` | `--tenant` |
+| `CLOUDECK_SUBSCRIPTION` | `--subscription` (comma-separated) |
+| `CLOUDECK_CUSTOMER` | `--customer` |
+| `CLOUDECK_REPORT_DIR` | `--report-dir` |
+| `CLOUDECK_TEMPLATE_PATH` | `--template-path` |
+| `CLOUDECK_SKIP_COST` | `--skip-cost` (set to `1` to enable) |
+| `CLOUDECK_SKIP_SECURITY` | `--skip-security` (set to `1` to enable) |
+
+---
+
+## Project Layout
+
+```
+cloudeck/
+    cli.py              # Click entry points
+    checks.py           # cloudeck check logic
+    config.py           # Config dataclasses + load/save
+    collector/          # Async Azure data collection
+    parser/             # Raw JSON → structured dataclasses
+    analyzer/           # Rule engine → findings + health scores
+    renderer/           # python-pptx slide renderers
+        slides/         # One module per slide
+    templates/          # Built-in cloudeck-template.pptx
+    utils/              # paths, logger, az wrapper
+```
+
+---
+
+## Developer Guide
+
+See [`specs/001-cloudeck-azure-report-cli/quickstart.md`](specs/001-cloudeck-azure-report-cli/quickstart.md) for the full developer guide including architecture overview, data flow diagrams, and contribution notes.
+
+---
 
 ## License
 
-MIT
+See [LICENSE](LICENSE).
