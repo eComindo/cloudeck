@@ -8,6 +8,8 @@ from cloudeck.analyzer.rules_database import analyze_database
 from cloudeck.analyzer.rules_networking import analyze_networking
 from cloudeck.analyzer.rules_security import analyze_security
 from cloudeck.analyzer.rules_cost import analyze_cost
+from cloudeck.analyzer.rules_kubernetes import analyze_kubernetes
+from cloudeck.analyzer.rules_middleware import analyze_middleware
 from cloudeck.config import Config
 from cloudeck.parser import ProcessedData
 
@@ -31,6 +33,8 @@ def analyze(
     findings.extend(analyze_storage(data.storage_accounts, counter))
     findings.extend(analyze_database(data.databases, counter))
     findings.extend(analyze_networking(data.vnets, data.nsgs, data.public_ips, counter))
+    findings.extend(analyze_kubernetes(data.kubernetes_clusters, counter))
+    findings.extend(analyze_middleware(data.middleware_resources, counter))
 
     if not config.options.skip_security:
         findings.extend(analyze_security(data.secure_scores, data.assessments, data.alerts, counter))

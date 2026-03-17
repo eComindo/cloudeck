@@ -28,6 +28,26 @@ def get_default_report_dir() -> Path:
     return Path.cwd() / "reports"
 
 
+def load_dotenv(env_path: Path | None = None) -> dict[str, str]:
+    """Parse a simple KEY=value .env file and return the values as a dict.
+    Also injects them into os.environ if not already set.
+    """
+    path = env_path or (Path.cwd() / ".env")
+    values: dict[str, str] = {}
+    if not path.exists():
+        return values
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, val = line.partition("=")
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        values[key] = val
+        os.environ.setdefault(key, val)
+    return values
+
+
 def open_file(path: Path) -> None:
     """Open a file using the OS default application."""
     if sys.platform == "win32":

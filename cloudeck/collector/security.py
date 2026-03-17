@@ -26,12 +26,11 @@ class SecurityWorker(BaseWorker):
                     continue
 
                 if domain == "security_score":
-                    args = ["security", "secure-score", "list",
+                    args = ["security", "secure-scores", "list",
                             "--subscription", sub.id, "-o", "json"]
                 elif domain == "security_assessments":
                     args = ["security", "assessment", "list",
                             "--subscription", sub.id,
-                            "--filter", "properties/status/code eq 'Unhealthy'",
                             "-o", "json"]
                 else:
                     args = ["security", "alert", "list",
@@ -42,6 +41,12 @@ class SecurityWorker(BaseWorker):
                     items = json.loads(raw)
                     if isinstance(items, dict):
                         items = items.get("value", [items])
+                    # Filter unhealthy assessments client-side
+                    if domain == "security_assessments":
+                        items = [
+                            i for i in items
+                            if (i.get("properties") or {}).get("status", {}).get("code") == "Unhealthy"
+                        ]
                     # Inject subscriptionId for downstream parsers
                     for item in items:
                         item.setdefault("subscriptionId", sub.id)

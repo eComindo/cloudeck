@@ -12,6 +12,8 @@ from cloudeck.parser.networking import VirtualNetwork, NetworkSecurityGroup, Pub
 from cloudeck.parser.security import SecureScore, SecurityAssessment, SecurityAlert, parse_security
 from cloudeck.parser.advisor import AdvisorRecommendation, parse_advisor
 from cloudeck.parser.cost import CostEntry, CostSummary, parse_cost
+from cloudeck.parser.kubernetes import KubernetesCluster, parse_kubernetes
+from cloudeck.parser.middleware import MiddlewareResource, parse_middleware
 from cloudeck.utils.paths import get_processed_data_dir
 
 import json
@@ -33,6 +35,8 @@ class ProcessedData:
     advisor_recs: list[AdvisorRecommendation] = field(default_factory=list)
     cost_entries: list[CostEntry] = field(default_factory=list)
     cost_summaries: list[CostSummary] = field(default_factory=list)
+    kubernetes_clusters: list[KubernetesCluster] = field(default_factory=list)
+    middleware_resources: list[MiddlewareResource] = field(default_factory=list)
 
 
 def parse_all(raw: dict[str, Any], config: Config) -> ProcessedData:
@@ -50,6 +54,12 @@ def parse_all(raw: dict[str, Any], config: Config) -> ProcessedData:
     )
     vnets, nsgs, public_ips = parse_networking(
         raw.get("resources_networking") or [], sub_name_by_id
+    )
+    kubernetes_clusters = parse_kubernetes(
+        raw.get("resources_kubernetes") or [], sub_name_by_id
+    )
+    middleware_resources = parse_middleware(
+        raw.get("resources_middleware") or [], sub_name_by_id
     )
     scores, assessments, alerts = parse_security(
         raw.get("security_score") or [],
@@ -80,6 +90,8 @@ def parse_all(raw: dict[str, Any], config: Config) -> ProcessedData:
         advisor_recs=advisor_recs,
         cost_entries=cost_entries,
         cost_summaries=cost_summaries,
+        kubernetes_clusters=kubernetes_clusters,
+        middleware_resources=middleware_resources,
     )
 
     # Persist all processed files
@@ -122,3 +134,5 @@ def _save_all(data: ProcessedData) -> None:
     })
     _write("advisor", data.advisor_recs)
     _write("cost", {"entries": data.cost_entries, "summaries": data.cost_summaries})
+    _write("kubernetes", data.kubernetes_clusters)
+    _write("middleware", data.middleware_resources)

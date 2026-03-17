@@ -124,7 +124,6 @@ def run_checks() -> list[CheckResult]:
         spec = importlib.util.find_spec(mod)
         if spec is not None:
             try:
-                import importlib
                 m = importlib.import_module(mod)
                 ver_str = getattr(m, "__version__", "installed")
             except Exception:

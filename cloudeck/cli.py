@@ -24,6 +24,10 @@ def main() -> None:
     """Cloudeck — Azure Cloud Usage Report Generator."""
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())  # type: ignore[attr-defined]
+    # Load .env early so envvars are available to Click option envvar lookups
+    # and any subcommand logic.
+    from cloudeck.utils.paths import load_dotenv
+    load_dotenv()
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -145,15 +149,36 @@ def init_cmd(
               help="Skip security data collection and security slide.")
 @click.option("--no-cache", is_flag=True, default=False,
               help="Force fresh data collection, ignoring cached raw data.")
+@click.option("--no-markdown", is_flag=True, default=False,
+              help="Skip Markdown report generation.")
+@click.option("--gamma", "use_gamma", is_flag=True, default=False,
+              help="Generate a Gamma presentation via the Gamma API (requires GAMMA_API_KEY in .env).")
+@click.option("--gamma-theme-id", default=None, envvar="GAMMA_THEME_ID",
+              help="Gamma theme ID to use (or set GAMMA_THEME_ID in .env).")
+@click.option("--gamma-folder-id", "gamma_folder_ids", multiple=True, envvar="GAMMA_FOLDER_ID",
+              help="Gamma folder ID(s) to store the deck in.")
+@click.option("--gamma-language", default="en", envvar="GAMMA_LANGUAGE",
+              show_default=True, help="Output language for the Gamma deck.")
+@click.option("--gamma-export-pptx", is_flag=True, default=False,
+              help="Request Gamma to export the deck as a .pptx download link.")
 def run_cmd(
     output: str | None,
     open_after: bool,
     skip_cost: bool,
     skip_security: bool,
     no_cache: bool,
+    no_markdown: bool,
+    use_gamma: bool,
+    gamma_theme_id: str | None,
+    gamma_folder_ids: tuple[str, ...],
+    gamma_language: str,
+    gamma_export_pptx: bool,
 ) -> None:
     """Collect Azure data, analyze it, and generate a PowerPoint report."""
-    asyncio.run(_run_async(output, open_after, skip_cost, skip_security, no_cache))
+    asyncio.run(_run_async(
+        output, open_after, skip_cost, skip_security, no_cache, no_markdown,
+        use_gamma, gamma_theme_id, list(gamma_folder_ids), gamma_language, gamma_export_pptx,
+    ))
 
 
 async def _run_async(
@@ -162,6 +187,12 @@ async def _run_async(
     skip_cost: bool,
     skip_security: bool,
     no_cache: bool,
+    no_markdown: bool = False,
+    use_gamma: bool = False,
+    gamma_theme_id: str | None = None,
+    gamma_folder_ids: list[str] | None = None,
+    gamma_language: str = "en",
+    gamma_export_pptx: bool = False,
 ) -> None:
     import json
     from cloudeck.config import load_config, apply_env_overrides
@@ -172,10 +203,11 @@ async def _run_async(
     from cloudeck.parser import parse_all
     from cloudeck.analyzer import analyze_all
     from cloudeck.renderer.base import ReportRenderer, ReportMetadata
+    from cloudeck.renderer.markdown import MarkdownReportRenderer
 
     reset_section_counter(4)
 
-    # ── Load config ──────────────────────────────────────────────────────────
+    # ── Load config ───────────────────────────────────────────────────────────
     config_path = get_config_path()
     if not config_path.exists():
         err_console.print(
@@ -252,6 +284,8 @@ async def _run_async(
         success(f"Storage: {len(data.storage_accounts)} accounts")
         success(f"Database: {len(data.databases)} instances")
         success(f"Networking: {len(data.vnets)} VNets, {len(data.nsgs)} NSGs")
+        success(f"Kubernetes: {len(data.kubernetes_clusters)} AKS clusters")
+        success(f"Middleware: {len(data.middleware_resources)} Service Bus/Redis resources")
         if not skip_security:
             success(f"Security: {len(data.secure_scores)} scores, {len(data.alerts)} alerts")
         if not skip_cost:
@@ -283,10 +317,59 @@ async def _run_async(
                                   collection_durations=collection_durations)
         renderer = ReportRenderer(data, result, config, metadata)
         renderer.render(output_path)
-        success(f"Report saved to: {output_path}")
+        success(f"PowerPoint saved to: {output_path}")
+
+        if not no_markdown:
+            md_path = output_path.with_suffix(".md")
+            md_renderer = MarkdownReportRenderer(data, result, config, metadata)
+            md_renderer.render(md_path)
+            success(f"Markdown saved to:   {md_path}")
 
     # ── Done ─────────────────────────────────────────────────────────────────
     console.print(f"\n[green bold]Report saved to:[/green bold] {output_path}")
+    if not no_markdown:
+        console.print(f"[green bold]Markdown saved to:[/green bold] {output_path.with_suffix('.md')}")
+
+    # ── Phase 5: Gamma (optional) ─────────────────────────────────────────────
+    if use_gamma:
+        import os
+        from cloudeck.renderer.gamma import GammaRenderer
+        api_key = os.environ.get("GAMMA_API_KEY") or os.environ.get("API_KEY")
+        # Fall back to .env values if not supplied via CLI flags
+        resolved_theme_id = gamma_theme_id or os.environ.get("GAMMA_THEME_ID") or None
+        env_folder = os.environ.get("GAMMA_FOLDER_ID", "")
+        resolved_folder_ids = list(gamma_folder_ids or []) or ([env_folder] if env_folder else [])
+        if not api_key:
+            err_console.print(
+                "[red]Error:[/red] Gamma API key not found. "
+                "Set GAMMA_API_KEY (or API_KEY) in your .env file."
+            )
+        else:
+            with progress_section("Generating Gamma presentation"):
+                try:
+                    gamma_renderer = GammaRenderer(
+                        data, result, config, metadata,
+                        api_key=api_key,
+                        theme_id=resolved_theme_id,
+                        folder_ids=resolved_folder_ids,
+                        language=gamma_language,
+                        export_pptx=gamma_export_pptx,
+                    )
+                    gamma_result = gamma_renderer.render(log_fn=info)
+                    gamma_url = gamma_result.get("gammaUrl") or ""
+                    export_url = gamma_result.get("exportUrl") or ""
+                    credits = gamma_result.get("credits") or {}
+                    success(f"Gamma deck URL: {gamma_url}")
+                    if export_url:
+                        success(f"PPTX download:  {export_url}")
+                    if credits:
+                        success(f"Credits used: {credits.get('deducted', '?')}  remaining: {credits.get('remaining', '?')}")
+                    console.print(f"\n[green bold]Gamma deck:[/green bold] {gamma_url}")
+                    if export_url:
+                        console.print(f"[green bold]PPTX export:[/green bold] {export_url}")
+                except Exception as exc:
+                    warning(f"Gamma generation failed: {exc}")
+
 
     if errors:
         console.print(f"\n[yellow]⚠ {len(errors)} collection error(s) recorded in Appendix A3.[/yellow]")

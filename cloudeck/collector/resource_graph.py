@@ -53,6 +53,23 @@ resources
           properties, tags
 """
 
+_KQL_KUBERNETES = """
+resources
+| where type =~ 'microsoft.containerservice/managedclusters'
+| project id, name, subscriptionId, resourceGroup, location, type,
+          properties, tags
+"""
+
+_KQL_MIDDLEWARE = """
+resources
+| where type in~ (
+    'microsoft.servicebus/namespaces',
+    'microsoft.cache/redis'
+  )
+| project id, name, subscriptionId, resourceGroup, location, type,
+          kind, sku, properties, tags
+"""
+
 _KQL_SUMMARY = """
 resources
 | summarize count() by type
@@ -97,6 +114,8 @@ class ResourceGraphWorker(BaseWorker):
             ("resources_storage", _KQL_STORAGE),
             ("resources_database", _KQL_DATABASE),
             ("resources_networking", _KQL_NETWORKING),
+            ("resources_kubernetes", _KQL_KUBERNETES),
+            ("resources_middleware", _KQL_MIDDLEWARE),
             ("resources_summary", _KQL_SUMMARY),
         ]
 

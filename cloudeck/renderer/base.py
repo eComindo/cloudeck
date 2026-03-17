@@ -24,6 +24,8 @@ from cloudeck.renderer.slides.advisor import render_advisor
 from cloudeck.renderer.slides.recommendations import render_recommendations
 from cloudeck.renderer.slides.next_steps import render_next_steps
 from cloudeck.renderer.slides.appendix import render_appendix
+from cloudeck.renderer.slides.kubernetes import render_kubernetes
+from cloudeck.renderer.slides.middleware import render_middleware
 
 
 _SLIDE_COVER = 0
@@ -33,11 +35,13 @@ _SLIDE_COMPUTE = 3
 _SLIDE_STORAGE = 4
 _SLIDE_DATABASE = 5
 _SLIDE_NETWORKING = 6
-_SLIDE_SECURITY = 7
-_SLIDE_COST = 8
-_SLIDE_ADVISOR = 9
-_SLIDE_RECOMMENDATIONS = 10
-_SLIDE_NEXT_STEPS = 11
+_SLIDE_KUBERNETES = 7
+_SLIDE_MIDDLEWARE = 8
+_SLIDE_SECURITY = 9
+_SLIDE_COST = 10
+_SLIDE_ADVISOR = 11
+_SLIDE_RECOMMENDATIONS = 12
+_SLIDE_NEXT_STEPS = 13
 
 
 class ReportMetadata:
@@ -137,6 +141,26 @@ class ReportRenderer:
             self.data,
             [f for f in self.result.findings if f.category == "networking"],
         )
+
+        # Kubernetes slide
+        if self.data.kubernetes_clusters:
+            render_kubernetes(
+                _get_slide(_SLIDE_KUBERNETES),
+                self.data,
+                [f for f in self.result.findings if f.category == "kubernetes"],
+            )
+        else:
+            _render_domain_unavailable(_get_slide(_SLIDE_KUBERNETES), "Kubernetes (AKS)")
+
+        # Middleware slide
+        if self.data.middleware_resources:
+            render_middleware(
+                _get_slide(_SLIDE_MIDDLEWARE),
+                self.data,
+                [f for f in self.result.findings if f.category == "middleware"],
+            )
+        else:
+            _render_domain_unavailable(_get_slide(_SLIDE_MIDDLEWARE), "Middleware (Service Bus & Redis)")
 
         # Security slide (conditional)
         if not self.config.options.skip_security:
